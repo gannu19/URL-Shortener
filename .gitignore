@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+dist/
+build/
+.env
+.env.local
+*.log
+coverage/
+
+# Go
+bin/
+tmp/
+vendor/
+
+# OS
+.DS_Store
+Thumbs.db
+
