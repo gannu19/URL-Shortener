@@ -1,95 +1,67 @@
-# URL Shortener (Next.js + Go + Postgres)
+# Modern URL Shortener (Next.js + Node.js/Express + Postgres)
 
-A full-stack URL shortener with:
-- `Next.js` frontend
-- `Go` backend API
-- `Postgres` database
+A full-stack URL shortener application featuring:
+- **Frontend**: Next.js (React 18, TypeScript) with dark mode glassmorphism UI, QR Code generation, and saved local history.
+- **Backend**: Node.js (Express, TypeScript, `pg`) with custom short aliases, expiration dates, link redirecting, and detailed click analytics.
+- **Database**: PostgreSQL with automatic schema initialization and click event tracking.
 
-## Project Structure
+---
 
-```text
-.
-├── backend
-│   ├── cmd/server/main.go
-│   ├── go.mod
-│   └── Dockerfile
-├── frontend
-│   ├── app
-│   ├── package.json
-│   └── Dockerfile
-└── docker-compose.yml
-```
+## Features
 
-## 1. Run Everything with Docker
+- ⚡ **Lightning Fast URL Shortening**: Instant short link creation.
+- 🎯 **Custom Short Aliases**: Choose your own custom link slug (e.g. `/my-custom-link`).
+- ⏳ **Link Expiration**: Set optional expiration times (e.g. expire in 24 hours).
+- 📊 **Detailed Link Analytics**: Real-time click counter, past 24h / 7d trends, device type distribution (Desktop, Mobile, Tablet), top browsers, referrers, and detailed click event logs.
+- 📱 **Instant QR Code Generator**: Generate download/copy-ready SVG QR codes for any short link.
+- 🕒 **Recent Link History**: Automatically saves your shortened links in local browser storage.
+- 🎨 **Modern Aesthetics**: Sleek dark mode design with glassmorphism, gradient accents, and responsive micro-animations.
 
-From the repo root:
+---
+
+## 1. Quick Start with Docker
+
+Run all services (Database, Express Backend, Next.js Frontend) using Docker Compose:
 
 ```bash
 docker compose up --build
 ```
 
-Apps:
-- Frontend: `http://localhost:3000`
-- Backend API: `http://localhost:8080`
-- Postgres: `localhost:5432`
+- **Frontend**: `http://localhost:3000`
+- **Backend API**: `http://localhost:8080`
+- **Postgres DB**: `localhost:5432`
 
-## 2. Run Locally Without Docker
+---
 
-### Database
+## 2. Local Development Without Docker
 
-Start Postgres in Docker only:
-
+### Step 1: Start PostgreSQL
 ```bash
 docker compose up -d db
 ```
 
-### Backend (Go)
-
+### Step 2: Start Express Backend
 ```bash
 cd backend
-copy .env.example .env
-go mod tidy
-go run ./cmd/server
-```
-
-### Frontend (Next.js)
-
-```bash
-cd frontend
-copy .env.example .env.local
 npm install
 npm run dev
 ```
+Backend runs on `http://localhost:8080`.
+
+### Step 3: Start Next.js Frontend
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Frontend runs on `http://localhost:3000`.
+
+---
 
 ## API Endpoints
 
-- `GET /api/v1/health` -> health check
-- `POST /api/v1/shorten` -> create/reuse short URL
-- `GET /api/v1/links/{code}` -> resolve code to original URL (JSON)
-- `GET /{code}` -> redirect to original URL
-
-### Create Short URL
-
-`POST /api/v1/shorten`
-
-```json
-{
-  "url": "https://example.com/a/very/long/link"
-}
-```
-
-Response:
-
-```json
-{
-  "code": "Ab3kLm1",
-  "original_url": "https://example.com/a/very/long/link",
-  "short_url": "http://localhost:8080/Ab3kLm1"
-}
-```
-
-## Notes
-
-- Backend auto-creates the `short_urls` table on startup.
-- The backend reuses an existing code if the same URL is submitted again.
-
+- `GET /api/v1/health` -> System health check
+- `POST /api/v1/shorten` -> Create a short link (accepts `{ "url", "custom_code", "expires_in_hours" }`)
+- `GET /api/v1/links/:code` -> Get short link metadata
+- `GET /api/v1/links/:code/analytics` -> Detailed click analytics, timeline, and device distribution
+- `GET /:code` -> Redirects short link to original long URL (logs click event)

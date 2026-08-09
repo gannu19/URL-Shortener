@@ -1,15 +1,16 @@
-FROM golang:1.22-alpine AS builder
+FROM node:20-alpine AS builder
 WORKDIR /app
+COPY package*.json tsconfig.json ./
+RUN npm ci
+COPY src ./src
+RUN npm run build
 
-COPY go.mod ./
-RUN go mod download
-
-COPY . .
-RUN CGO_ENABLED=0 GOOS=linux go build -o server ./cmd/server
-
-FROM alpine:3.20
+FROM node:20-alpine AS runner
 WORKDIR /app
-COPY --from=builder /app/server ./server
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --only=production
+COPY --from=builder /app/dist ./dist
+
 EXPOSE 8080
-CMD ["./server"]
-
+CMD ["node", "dist/server.js"]
